@@ -21,8 +21,8 @@ package linkrouter
 import (
 	"sort"
 
-	remediationv1alpha1 "CS331-CN-Project-1/operator/api/v1alpha1"
-	"CS331-CN-Project-1/operator/internal/controller/cniresilience/healthagent"
+	remediationv1alpha1 "cniresilience/operator/api/v1alpha1"
+	"cniresilience/operator/internal/controller/cniresilience/healthagent"
 )
 
 // Choice is the path picked for one peer.

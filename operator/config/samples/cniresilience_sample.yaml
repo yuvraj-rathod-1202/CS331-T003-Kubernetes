@@ -8,7 +8,7 @@
 #
 # Usage:
 #   kubectl apply -f config/samples/cniresilience_sample.yaml
-apiVersion: remediation.cn-operator.yuvraj-rathod-1202.github.io/v1alpha1
+apiVersion: remediation.cniresilience.io/v1alpha1
 kind: CNIResilience
 metadata:
   name: default-resilience

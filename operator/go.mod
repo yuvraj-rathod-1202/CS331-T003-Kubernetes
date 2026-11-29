@@ -1,4 +1,4 @@
-module CS331-CN-Project-1/operator
+module cniresilience/operator
 
 go 1.26.0
 

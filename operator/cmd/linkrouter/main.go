@@ -37,8 +37,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 
-	remediationv1alpha1 "CS331-CN-Project-1/operator/api/v1alpha1"
-	"CS331-CN-Project-1/operator/internal/controller/cniresilience/linkrouter"
+	remediationv1alpha1 "cniresilience/operator/api/v1alpha1"
+	"cniresilience/operator/internal/controller/cniresilience/linkrouter"
 )
 
 func main() {

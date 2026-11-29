@@ -16,7 +16,7 @@ limitations under the License.
 
 // Package v1alpha1 contains API Schema definitions for the remediation v1alpha1 API group.
 // +kubebuilder:object:generate=true
-// +groupName=remediation.cn-operator.yuvraj-rathod-1202.github.io
+// +groupName=remediation.cniresilience.io
 package v1alpha1
 
 import (
@@ -28,7 +28,7 @@ import (
 var (
 	// SchemeGroupVersion is group version used to register these objects.
 	// This name is used by applyconfiguration generators (e.g. controller-gen).
-	SchemeGroupVersion = schema.GroupVersion{Group: "remediation.cn-operator.yuvraj-rathod-1202.github.io", Version: "v1alpha1"}
+	SchemeGroupVersion = schema.GroupVersion{Group: "remediation.cniresilience.io", Version: "v1alpha1"}
 
 	// GroupVersion is an alias for SchemeGroupVersion, for backward compatibility.
 	GroupVersion = SchemeGroupVersion

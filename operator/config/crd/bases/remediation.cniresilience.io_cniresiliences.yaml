@@ -4,9 +4,9 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.21.0
-  name: cniresiliences.remediation.cn-operator.yuvraj-rathod-1202.github.io
+  name: cniresiliences.remediation.cniresilience.io
 spec:
-  group: remediation.cn-operator.yuvraj-rathod-1202.github.io
+  group: remediation.cniresilience.io
   names:
     kind: CNIResilience
     listKind: CNIResilienceList

@@ -22,8 +22,8 @@ import (
 	"sort"
 	"testing"
 
-	remediationv1alpha1 "CS331-CN-Project-1/operator/api/v1alpha1"
-	"CS331-CN-Project-1/operator/internal/controller/cniresilience/healthagent"
+	remediationv1alpha1 "cniresilience/operator/api/v1alpha1"
+	"cniresilience/operator/internal/controller/cniresilience/healthagent"
 )
 
 // fakeHost is an in-memory Host. Routes and rules it lists are the owned ones;

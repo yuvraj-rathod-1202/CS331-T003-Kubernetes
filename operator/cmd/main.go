@@ -41,8 +41,8 @@ import (
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
-	remediationv1alpha1 "CS331-CN-Project-1/operator/api/v1alpha1"
-	cniresctrl "CS331-CN-Project-1/operator/internal/controller/cniresilience"
+	remediationv1alpha1 "cniresilience/operator/api/v1alpha1"
+	cniresctrl "cniresilience/operator/internal/controller/cniresilience"
 	// +kubebuilder:scaffold:imports
 )
 
@@ -169,7 +169,7 @@ func main() {
 		WebhookServer:          webhookServer,
 		HealthProbeBindAddress: probeAddr,
 		LeaderElection:         enableLeaderElection,
-		LeaderElectionID:       "0369e5df.cn-operator.yuvraj-rathod-1202.github.io",
+		LeaderElectionID:       "0369e5df.cniresilience.io",
 		// LeaderElectionReleaseOnCancel defines if the leader should step down voluntarily
 		// when the Manager ends. This requires the binary to immediately end when the
 		// Manager is stopped, otherwise, this setting is unsafe. Setting this significantly

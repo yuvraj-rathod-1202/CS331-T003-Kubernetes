@@ -30,7 +30,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"CS331-CN-Project-1/operator/test/utils"
+	"cniresilience/operator/test/utils"
 )
 
 // namespace where the project is deployed in

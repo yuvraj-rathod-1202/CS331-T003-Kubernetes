@@ -33,8 +33,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	remediationv1alpha1 "CS331-CN-Project-1/operator/api/v1alpha1"
-	"CS331-CN-Project-1/operator/internal/controller/cniresilience/linkrouter"
+	remediationv1alpha1 "cniresilience/operator/api/v1alpha1"
+	"cniresilience/operator/internal/controller/cniresilience/linkrouter"
 )
 
 // linkAnn builds a link-routes annotation; each entry is "peer=path" or "peer=relay:via".

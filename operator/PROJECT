@@ -3,18 +3,18 @@
 # and allow the plugins properly work.
 # More info: https://book.kubebuilder.io/reference/project-config.html
 cliVersion: 4.15.0
-domain: cn-operator.yuvraj-rathod-1202.github.io
+domain: cniresilience.io
 layout:
 - go.kubebuilder.io/v4
 projectName: operator
-repo: CS331-CN-Project-1/operator
+repo: cniresilience/operator
 resources:
 - api:
     crdVersion: v1
   controller: true
-  domain: cn-operator.yuvraj-rathod-1202.github.io
+  domain: cniresilience.io
   group: remediation
   kind: CNIResilience
-  path: CS331-CN-Project-1/operator/api/v1alpha1
+  path: cniresilience/operator/api/v1alpha1
   version: v1alpha1
 version: "3"

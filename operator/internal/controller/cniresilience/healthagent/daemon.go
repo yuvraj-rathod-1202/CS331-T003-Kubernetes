@@ -31,7 +31,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
-	remediationv1alpha1 "CS331-CN-Project-1/operator/api/v1alpha1"
+	remediationv1alpha1 "cniresilience/operator/api/v1alpha1"
 )
 
 const (

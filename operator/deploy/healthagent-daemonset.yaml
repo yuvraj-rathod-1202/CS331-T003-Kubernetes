@@ -82,7 +82,7 @@ rules:
   - apiGroups: [""]
     resources: ["nodes"]
     verbs: ["get", "patch"]
-  - apiGroups: ["remediation.cn-operator.yuvraj-rathod-1202.github.io"]
+  - apiGroups: ["remediation.cniresilience.io"]
     resources: ["cniresiliences"]
     verbs: ["get", "list"]
 ---

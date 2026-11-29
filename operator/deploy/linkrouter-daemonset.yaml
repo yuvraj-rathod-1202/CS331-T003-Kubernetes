@@ -110,7 +110,7 @@ rules:
   - apiGroups: ["crd.projectcalico.org"]
     resources: ["blockaffinities"]
     verbs: ["get", "list", "watch"]
-  - apiGroups: ["remediation.cn-operator.yuvraj-rathod-1202.github.io"]
+  - apiGroups: ["remediation.cniresilience.io"]
     resources: ["cniresiliences"]
     verbs: ["get", "list", "watch"]
 ---

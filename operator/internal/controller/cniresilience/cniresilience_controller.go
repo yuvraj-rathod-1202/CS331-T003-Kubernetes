@@ -43,10 +43,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	remediationv1alpha1 "CS331-CN-Project-1/operator/api/v1alpha1"
-	"CS331-CN-Project-1/operator/internal/controller/cniresilience/failover"
-	"CS331-CN-Project-1/operator/internal/controller/cniresilience/healthagent"
-	"CS331-CN-Project-1/operator/internal/controller/cniresilience/recovery"
+	remediationv1alpha1 "cniresilience/operator/api/v1alpha1"
+	"cniresilience/operator/internal/controller/cniresilience/failover"
+	"cniresilience/operator/internal/controller/cniresilience/healthagent"
+	"cniresilience/operator/internal/controller/cniresilience/recovery"
 )
 
 const (
@@ -107,8 +107,8 @@ func NewCNIResilienceController(c client.Client, scheme *runtime.Scheme, recorde
 	}
 }
 
-// +kubebuilder:rbac:groups=remediation.cn-operator.yuvraj-rathod-1202.github.io,resources=cniresiliences,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=remediation.cn-operator.yuvraj-rathod-1202.github.io,resources=cniresiliences/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=remediation.cniresilience.io,resources=cniresiliences,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=remediation.cniresilience.io,resources=cniresiliences/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups="",resources=nodes,verbs=get;list;watch;update;patch
 // +kubebuilder:rbac:groups="",resources=pods,verbs=get;list;watch;delete
 // +kubebuilder:rbac:groups="",resources=pods/status,verbs=get;patch

@@ -19,8 +19,9 @@ text still to write. Missing figures show as labelled boxes.
 - [ ] 6 pages, plus at most 1 extra page, IEEE Computer Society format (`compsoc`)
 - [ ] No red or blue markers left
 - [ ] Double-blind: no names, course name or institute; no GitHub username anywhere
-      (the CRD API group `remediation.cn-operator.yuvraj-rathod-1202.github.io` must not
-      appear in the paper or in figures); link only an anonymised copy of the code
+      (paper, figures, code: the Go module path and CRD API group are neutral, and
+      `git grep -i` for your names, usernames and course code must come back empty);
+      link only an anonymised copy of the code
       (anonymous.4open.science); PDF metadata has no author name
 - [ ] Every reference checked against the publisher's page
 - [ ] Ask the chairs whether the arXiv/preprint policy matters for your plans

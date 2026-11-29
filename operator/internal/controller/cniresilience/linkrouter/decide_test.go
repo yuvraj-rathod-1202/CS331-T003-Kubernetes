@@ -21,8 +21,8 @@ import (
 	"strings"
 	"testing"
 
-	remediationv1alpha1 "CS331-CN-Project-1/operator/api/v1alpha1"
-	"CS331-CN-Project-1/operator/internal/controller/cniresilience/healthagent"
+	remediationv1alpha1 "cniresilience/operator/api/v1alpha1"
+	"cniresilience/operator/internal/controller/cniresilience/healthagent"
 )
 
 // rep builds a report for node from compact edges "peer:p+,b-" (primary up,

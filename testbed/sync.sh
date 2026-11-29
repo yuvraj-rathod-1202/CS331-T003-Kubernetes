@@ -5,7 +5,7 @@
 #
 #   testbed/sync.sh [user@host] [remote dir]
 set -euo pipefail
-HOST=${1:-${EDGE_HOST:-yuvraj@10.0.118.48}}
+HOST=${1:-${EDGE_HOST:?usage: sync.sh user@host, or set EDGE_HOST}}
 RDIR=${2:-${EDGE_REPO:-edge-lab/repo}}
 cd "$(git rev-parse --show-toplevel)"
 

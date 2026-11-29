@@ -58,7 +58,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - remediation.cn-operator.yuvraj-rathod-1202.github.io
+  - remediation.cniresilience.io
   resources:
   - cniresiliences
   verbs:
@@ -70,7 +70,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - remediation.cn-operator.yuvraj-rathod-1202.github.io
+  - remediation.cniresilience.io
   resources:
   - cniresiliences/status
   verbs:
