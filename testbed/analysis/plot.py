@@ -4,8 +4,8 @@
 
 Writes, as PDF and PNG:
   recovery_cdf_<fault>.pdf  CDF of HTTP (Service) recovery time per configuration
-  recovery_bars.pdf         median recovery per fault and configuration, p95 whisker
-  availability.pdf          share of successful Service probes during the fault
+  recovery_bars.pdf         median recovery per fault and configuration, whisker to the max
+  availability.pdf          share of successful Service requests during the fault
   mqtt_delivery_q0.pdf      QoS 0 delivery ratio per fault and configuration
   mqtt_gap.pdf              longest MQTT delivery gap per fault and configuration
 Every series has a fixed color, a legend entry and its own line style or hatch, so the
@@ -16,6 +16,9 @@ import csv
 import os
 import sys
 from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import analyze  # noqa: E402
 
 import matplotlib
 
@@ -66,11 +69,9 @@ def num(v):
 
 
 def percentile(vals, p):
-    s = sorted(vals)
-    if not s:
-        return None
-    k = max(0, min(len(s) - 1, int(round(p / 100.0 * len(s) + 0.5)) - 1))
-    return s[k]
+    """analyze.py's nearest-rank percentile, so figures and tables agree. With 10 runs,
+    p95 is the maximum and p5 the minimum."""
+    return analyze.percentile(vals, p)
 
 
 def groups(rows, metric):
@@ -122,7 +123,7 @@ def recovery_cdf(rows, out, fault, label):
 
 def grouped_bars(rows, out, metric, ylabel, title, name, scale=1.0, ylim=None, tail=95,
                  only=None):
-    """Median bar with a whisker to the bad tail: p95 for times, p5 for ratios."""
+    """Median bar with a whisker to the bad tail: p95 (max of 10) for times, p5 (min) for ratios."""
     data = groups(rows, metric)
     configs, faults = present(rows)
     if only:
@@ -181,16 +182,16 @@ def main(argv):
     for fkey, flabel in faults:
         recovery_cdf(rows, out, fkey, flabel)
     grouped_bars(rows, out, "http_svc_recovery_s", "Recovery time (s)",
-                 "Service recovery (median, p95 whisker)", "recovery_bars",
+                 "Service recovery (median, whisker to max)", "recovery_bars",
                  only=("link-cut", "link-cut-both", "overlay-cut", "node-cni"))
-    grouped_bars(rows, out, "http_svc_avail", "Successful probes (%)",
-                 "Service availability during the fault (median, p5 whisker)",
+    grouped_bars(rows, out, "http_svc_avail", "Successful requests (%)",
+                 "Service availability during the fault (median, whisker to min)",
                  "availability", scale=100.0, ylim=(0, 105), tail=5)
     grouped_bars(rows, out, "mqtt_q0_delivery", "Delivered (%)",
-                 "MQTT QoS 0 delivery (median, p5 whisker)", "mqtt_delivery_q0",
+                 "MQTT QoS 0 delivery (median, whisker to min)", "mqtt_delivery_q0",
                  scale=100.0, ylim=(0, 105), tail=5)
     grouped_bars(rows, out, "mqtt_q1_max_gap_s", "Longest gap (s)",
-                 "MQTT QoS 1 longest delivery gap (median, p95 whisker)", "mqtt_gap")
+                 "MQTT QoS 1 longest delivery gap (median, whisker to max)", "mqtt_gap")
     print("figures written to", out)
     return 0
 

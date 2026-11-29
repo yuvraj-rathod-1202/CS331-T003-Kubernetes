@@ -3,25 +3,15 @@
 @inproceedings{andersen2001ron,
   author    = {David G. Andersen and Hari Balakrishnan and M. Frans Kaashoek and Robert Morris},
   title     = {Resilient Overlay Networks},
-  booktitle = {Proc. 18th ACM Symposium on Operating Systems Principles (SOSP)},
+  booktitle = {Proc. ACM SOSP},
   pages     = {131--145},
   year      = {2001}
-}
-
-@article{burns2016borg,
-  author  = {Brendan Burns and Brian Grant and David Oppenheimer and Eric Brewer and John Wilkes},
-  title   = {Borg, {O}mega, and {K}ubernetes},
-  journal = {ACM Queue},
-  volume  = {14},
-  number  = {1},
-  pages   = {70--93},
-  year    = {2016}
 }
 
 @inproceedings{huang2017gray,
   author    = {Peng Huang and Chuanxiong Guo and Lidong Zhou and Jacob R. Lorch and Yingnong Dang and Murali Chintalapati and Randolph Yao},
   title     = {Gray Failure: The {A}chilles' Heel of Cloud-Scale Systems},
-  booktitle = {Proc. 16th Workshop on Hot Topics in Operating Systems (HotOS)},
+  booktitle = {Proc. HotOS},
   pages     = {150--155},
   year      = {2017}
 }
@@ -29,7 +19,7 @@
 @inproceedings{javed2018cefiot,
   author    = {Asad Javed and Keijo Heljanko and Andrea Buda and Kary Fr{\"a}mling},
   title     = {{CEFIoT}: A Fault-Tolerant {IoT} Architecture for Edge and Cloud},
-  booktitle = {Proc. IEEE 4th World Forum on Internet of Things (WF-IoT)},
+  booktitle = {Proc. IEEE WF-IoT},
   pages     = {813--818},
   year      = {2018}
 }
@@ -86,10 +76,17 @@
   year         = {2019}
 }
 
-@misc{k8snodelifecycle,
+@misc{k8snodestatus,
   author       = {{The Kubernetes Authors}},
-  title        = {Nodes: Node Status and Heartbeats; Taint Based Evictions},
-  howpublished = {\url{https://kubernetes.io/docs/concepts/architecture/nodes/}},
+  title        = {Node Status},
+  howpublished = {\url{https://kubernetes.io/docs/reference/node/node-status/}},
+  note         = {Accessed Nov. 2026}
+}
+
+@misc{k8staints,
+  author       = {{The Kubernetes Authors}},
+  title        = {Taints and Tolerations},
+  howpublished = {\url{https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/}},
   note         = {Accessed Nov. 2026}
 }
 
@@ -114,7 +111,7 @@
   note         = {Accessed Nov. 2026}
 }
 
-@misc{istiooutlier,
+@misc{envoyoutlier,
   author       = {{Envoy Project}},
   title        = {Outlier Detection},
   howpublished = {\url{https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier}},
@@ -130,8 +127,8 @@
 
 @misc{ciliumhealth,
   author       = {{The Cilium Authors}},
-  title        = {Troubleshooting: Cluster Connectivity Health},
-  howpublished = {\url{https://docs.cilium.io/en/stable/operations/troubleshooting/}},
+  title        = {Health Prober, pkg/health/server/prober.go},
+  howpublished = {\url{https://github.com/cilium/cilium/blob/main/pkg/health/server/prober.go}},
   note         = {Accessed Nov. 2026}
 }
 
@@ -142,18 +139,61 @@
   note         = {Accessed Nov. 2026}
 }
 
-@misc{kubeedge,
+@misc{edgemesh,
   author       = {{The KubeEdge Authors}},
-  title        = {{KubeEdge}: Kubernetes Native Edge Computing Framework},
-  howpublished = {\url{https://kubeedge.io/}},
+  title        = {{EdgeMesh}},
+  howpublished = {\url{https://github.com/kubeedge/edgemesh}},
   note         = {Accessed Nov. 2026}
+}
+
+@misc{raven,
+  author       = {{The OpenYurt Authors}},
+  title        = {Raven},
+  howpublished = {\url{https://openyurt.io/docs/core-concepts/raven}},
+  note         = {Accessed Nov. 2026}
+}
+
+@inproceedings{xiong2018kubeedge,
+  author    = {Ying Xiong and Yulin Sun and Li Xing and Ying Huang},
+  title     = {Extend Cloud to Edge with {KubeEdge}},
+  booktitle = {Proc. IEEE/ACM SEC},
+  pages     = {373--377},
+  year      = {2018},
+  doi       = {10.1109/SEC.2018.00048}
+}
+
+@inproceedings{koziolek2023lightweight,
+  author    = {Heiko Koziolek and Nafise Eskandani},
+  title     = {Lightweight {Kubernetes} Distributions: A Performance Comparison of {MicroK8s}, k3s, k0s, and {Microshift}},
+  booktitle = {Proc. ACM/SPEC ICPE},
+  pages     = {17--29},
+  year      = {2023},
+  doi       = {10.1145/3578244.3583737}
+}
+
+@inproceedings{fogli2021k8s,
+  author    = {Mattia Fogli and others},
+  title     = {Performance Evaluation of {Kubernetes} Distributions ({K8s}, {K3s}, {KubeEdge}) in an Adaptive and Federated Cloud Infrastructure for Disadvantaged Tactical Networks},
+  booktitle = {Proc. ICMCIS},
+  pages     = {1--7},
+  year      = {2021},
+  doi       = {10.1109/ICMCIS52405.2021.9486396}
+}
+
+@inproceedings{guo2015pingmesh,
+  author    = {Chuanxiong Guo and others},
+  title     = {Pingmesh: A Large-Scale System for Data Center Network Latency Measurement and Analysis},
+  booktitle = {Proc. ACM SIGCOMM},
+  pages     = {139--152},
+  year      = {2015},
+  doi       = {10.1145/2785956.2787496}
 }
 
 % Verified via the publisher's Crossref DOI record (Nov 2026); recheck on IEEE Xplore / ACM DL.
 @inproceedings{costa2026kifto,
   author    = {Jos\'{e} Costa and Carlos Resende and Waldir Moreira and Andr\'{e} Restivo},
   title     = {{KIFTO} in Action: Fault-Tolerant {IoT} Workloads with {Kubernetes}},
-  booktitle = {Proc. IEEE Int. Conf. on Pervasive Computing and Communications Workshops (PerCom Workshops)},
+  booktitle = {Proc. IEEE PerCom Workshops},
   pages     = {455--457},
   year      = {2026},
   doi       = {10.1109/PerComWorkshops68308.2026.11585425}
@@ -162,7 +202,7 @@
 @inproceedings{chen2026k8sresilience,
   author    = {Zihao Chen and Mohammad Goudarzi and Adel N. Toosi},
   title     = {An Empirical Evaluation of {Kubernetes} Resilience in Cloud--Edge Deployments Using Failure Injection Techniques},
-  booktitle = {Proc. Australasian Computer Science Week (ACSW)},
+  booktitle = {Proc. ACSW},
   pages     = {22--31},
   year      = {2026},
   doi       = {10.1145/3793811.3793823}
@@ -171,7 +211,7 @@
 @inproceedings{jeffery2021rearchitecting,
   author    = {Andrew Jeffery and Heidi Howard and Richard Mortier},
   title     = {Rearchitecting {Kubernetes} for the Edge},
-  booktitle = {Proc. 4th Int. Workshop on Edge Systems, Analytics and Networking (EdgeSys)},
+  booktitle = {Proc. EdgeSys},
   pages     = {7--12},
   year      = {2021},
   doi       = {10.1145/3434770.3459730}
@@ -180,7 +220,7 @@
 @inproceedings{kang2021cni,
   author    = {Zhuangwei Kang and Kyoungho An and Aniruddha Gokhale and Paul Pazandak},
   title     = {A Comprehensive Performance Evaluation of Different {Kubernetes} {CNI} Plugins for Edge-based and Containerized Publish/Subscribe Applications},
-  booktitle = {Proc. IEEE Int. Conf. on Cloud Engineering (IC2E)},
+  booktitle = {Proc. IEEE IC2E},
   pages     = {31--42},
   year      = {2021},
   doi       = {10.1109/IC2E52221.2021.00017}
