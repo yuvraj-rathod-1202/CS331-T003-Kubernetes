@@ -214,6 +214,7 @@ hosts~\cite{rfc3704}. This raised availability to 89\% and removed the failures 
 recovery.
 
 \subsection{Node-level failover}
+\label{sec:nodefail}
 Steering repairs a path but cannot repair a node whose CNI data plane drops all pod
 traffic. For this case the operator, which sees all reports, attributes a fault to a
 node only when probes between other nodes still succeed. It then marks the node's pods
@@ -247,15 +248,16 @@ changed route is replaced atomically, leaving no gap. An init container sets loo
 reverse-path filtering on both tunnels (Section~\ref{sec:safe}), which
 \texttt{NET\_ADMIN} alone cannot.
 
-\textbf{Operator.} A controller-runtime reconciler, run on report changes and every
-10\,s. It classifies the directed probe results: a node is broken only if all probes
-into it fail, its own probes fail or its report is stale, and a probe between two
-other nodes succeeds; a failure between two nodes each seen working elsewhere is a
-broken link; anything else is ambiguous and changes nothing (R4). Failover clears a
-readiness gate instead of editing endpoints, which the EndpointSlice controller
-rewrites within a second; if both of a node's paths are down, it only clears the
-gates, so no traffic goes to a dead backup. The taint marks a fault episode, so the
-CNI agent restarts once per episode; all is undone once the node's probes succeed.
+\textbf{Operator.} A controller-runtime reconciler for the CNIResilience custom
+resource, the one place where an administrator configures the system: the probe
+interval, timeout and threshold, which every agent reads each round, and switches for
+steering and relaying, which every router reads on each pass. It runs whenever a
+report changes and every 10\,s, and merges the routers' reports into the resource's
+status: each node pair off its primary path, with the path in use, the relay and the
+time of the switch. It sets the \emph{LinksReachable} condition, emits \emph{NoPath}
+when a pair loses every path and \emph{PathRestored} when it regains one, and leaves a
+node's entries unchanged while its report is stale (R4). The same reconciler runs the
+node-level failover of Section~\ref{sec:nodefail}.
 
 % ======================================================================
 \section{Evaluation}
