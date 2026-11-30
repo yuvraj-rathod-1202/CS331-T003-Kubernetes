@@ -15,6 +15,8 @@
 \usepackage{url}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
 
 \newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
 \newcommand{\todo}[1]{\textcolor{blue}{[TODO: #1]}}
@@ -224,12 +226,60 @@ mechanisms run together; Section~\ref{sec:eval} measures each.
 % ======================================================================
 \section{Implementation}
 \label{sec:impl}
-The system is written in Go: an operator built with controller-runtime, a
-health-agent DaemonSet and a
-link-router DaemonSet that manages routes and rules through netlink. The router needs
-only the \texttt{NET\_ADMIN} capability; a short-lived init container sets loose
-reverse-path filtering on the two tunnel devices (Section~\ref{sec:safe}). All state
-lives in Kubernetes objects, so any component can restart at any time without losing or misapplying routes.
+The system is about 2,700 lines of Go (and 2,200 lines of tests) in three
+components that talk only through Kubernetes objects: each agent and router writes a
+JSON report to an annotation on its own Node. All state lives in the cluster, so any
+component can restart at any time without losing routes.
+
+\begin{algorithm}[t]
+\caption{One pass of the link router on node $A$}
+\label{alg:router}
+\small
+\begin{algorithmic}[1]
+\Require verdicts $p_{XY}$, $b_{XY}$ of $X$'s probes to $Y$ ($p_{XY}$ if none); choices $P$
+\If{$A$'s report is missing or stale} \Return \Comment{keep routes (R4)}
+\EndIf
+\ForAll{peers $B \neq A$}
+  \If{$p_{AB}$} $c_B \gets$ primary
+  \ElsIf{$b_{AB}$} $c_B \gets$ backup
+  \Else{} $\mathcal{C} \gets \{C \notin \{A,B\} : p_{AC} \wedge (p_{CB} \vee b_{CB})\}$
+    \If{$\mathcal{C}=\emptyset$} $c_B \gets$ none \Comment{\emph{NoPath}}
+    \ElsIf{$P_B = \mathrm{relay}(V)$, $V \in \mathcal{C}$} $c_B \gets P_B$
+    \Else{} $c_B \gets \mathrm{relay}(\min \mathcal{C})$
+    \EndIf
+  \EndIf
+\EndFor
+\State $T \gets$ $B$'s blocks via $B$ on \texttt{flannel.1} or $V$ on \texttt{tunl0}
+\State sync rules (probe port $\to$ main, rest $\to T$) and routes; publish $c$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Health agent.} An unprivileged DaemonSet pod, so that its probes cross the
+workload's data path. It finds peers by listing the agent pods, reads their backup
+addresses from the Multus network-status annotation, and probes all of them on both
+addresses concurrently. A probe is two HTTP requests, each on a new connection, since
+Calico admits established ones ahead of its other rules; one carries a 1,400-byte body
+that fills a full-size segment on both tunnels to catch MTU faults. The report is rewritten on every change and at least every
+10\,s; an agent that cannot finish a round stops writing, and its report goes stale.
+
+\textbf{Link router.} A host-network DaemonSet with only \texttt{NET\_ADMIN}. It
+runs Algorithm~\ref{alg:router} on every change to the Nodes, the CNIResilience
+resource or Calico's BlockAffinity objects (each node's address blocks), and at least
+every 10\,s. Its routes live in table~200 with a private
+protocol number, so it lists and deletes only its own, never Calico's or Flannel's; a
+changed route is replaced atomically, leaving no gap. An init container sets loose
+reverse-path filtering on both tunnels (Section~\ref{sec:safe}), which
+\texttt{NET\_ADMIN} alone cannot.
+
+\textbf{Operator.} A controller-runtime reconciler, run on report changes and every
+10\,s. It classifies the directed probe results: a node is broken only if all probes
+into it fail, its own probes fail or its report is stale, and a probe between two
+other nodes succeeds; a failure between two nodes each seen working elsewhere is a
+broken link; anything else is ambiguous and changes nothing (R4). Failover clears a
+readiness gate instead of editing endpoints, which the EndpointSlice controller
+rewrites within a second; if both of a node's paths are down, it only clears the
+gates, so no traffic goes to a dead backup. The taint marks a fault episode, so the
+CNI agent restarts once per episode; all is undone once the node's probes succeed.
 
 % ======================================================================
 \section{Evaluation}
