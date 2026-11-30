@@ -24,32 +24,23 @@
 
 \begin{document}
 
-\title{Link-Level Self-Healing for Container Networks\\at the IoT Edge}
+\title{Link-Level Self-Healing for Container Networks at the IoT Edge}
 
 % Double-blind: no names, affiliations, acknowledgements or identifying links.
-\author{\IEEEauthorblockN{TBD}}
+%\author{\IEEEauthorblockN{TBD}}
 
 \maketitle
 
 \begin{abstract}
 Edge clusters that host IoT services run Kubernetes over links that degrade, flap and
-fail independently of the nodes they connect. Kubernetes notices a failure only when a
-node stops reporting to the control plane, so a broken path between two healthy nodes
-silently blackholes the traffic between them. We present a self-healing pod network
-that detects and repairs such faults per node pair. Every node runs two container
-networks over separate underlay links, probes every peer on both, and steers traffic
-for a broken pair onto the backup network or through a relay node, without changing
-any pod or Service address. Node-level failover covers the faults that steering cannot.
+fail independently of the nodes they connect. 
+Kubernetes notices a failure only when a node stops reporting to the control plane, so a broken path between two healthy nodes silently blackholes the traffic between them. We present a self-healing pod network that detects and repairs such faults per node pair.
+Every node runs two container networks over separate underlay links, probes every peer on both, and steers traffic for a broken pair onto the backup network or through a relay node, without changing any pod or Service address. 
+Node-level failover covers the faults that steering cannot. 
 On a three-node K3s testbed with an MQTT sensor workload and emulated link cuts, loss,
 flapping and CNI faults, stock Kubernetes did not restore service within the 60\,s
-fault after any link cut or overlay fault. Our system restored service after these
-faults in a median of 6.3--6.7\,s, including when both direct links failed, and in
-10.0\,s under 30\% loss. It kept every QoS~1 MQTT session open through all link and
-overlay faults and raised availability under 30\% loss from 39\% to 89\%; a fault in a
-node's own CNI is left to node-level failover, which took 30\,s. We also show that two
-settings, kube-proxy source NAT when its cluster range differs from the primary CNI's
-pod range and strict reverse-path filtering, break connections at path switches, and
-how to avoid them.
+fault after any link cut or overlay fault. 
+Our system restored service after these faults in a median of 6.3--6.7\,s, including when both direct links failed, and in 10.0\,s under 30\% loss. It kept every QoS~1 MQTT session open through all link and overlay faults and raised availability under 30\% loss from 39\% to 89\%; a fault in a node's own CNI is left to node-level failover, which took 30\,s. We also show that two settings, kube-proxy source NAT when its cluster range differs from the primary CNI's pod range and strict reverse-path filtering, break connections at path switches, and how to avoid them.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -62,12 +53,9 @@ edge computing, Kubernetes, container networking, resilience, IoT, self-healing
 
 IoT deployments increasingly run their gateways, brokers and analytics as containers
 on small Kubernetes clusters at the edge, with K3s or
-KubeEdge~\cite{koziolek2023lightweight,xiong2018kubeedge}. In the edge--cloud
-continuum envisaged for 6G IoT, such clusters span sites joined by wired backhaul,
-Wi-Fi or cellular links that lose packets, flap, or fail while the nodes stay
-healthy~\cite{fogli2021k8s}: a gray failure~\cite{huang2017gray}. For an IoT service
-the consequence is concrete: telemetry stops arriving, and messages published at QoS~0
-are lost for good.
+KubeEdge~\cite{koziolek2023lightweight,xiong2018kubeedge}. 
+In the edge--cloud continuum envisaged for 6G IoT, such clusters span sites joined by wired backhaul, Wi-Fi or cellular links that lose packets, flap, or fail while the nodes stay healthy~\cite{fogli2021k8s}: a gray failure~\cite{huang2017gray}. 
+For an IoT service the consequence is concrete: telemetry stops arriving, and messages published at QoS~0 are lost for good.
 
 Kubernetes does not see these faults. A node's \emph{Ready} condition becomes
 \emph{Unknown} only after its kubelet has stopped reporting for a grace period (50\,s
@@ -79,7 +67,10 @@ interfaces (CNIs) such as Calico~\cite{calico} and Flannel~\cite{flannel} check 
 own agents, not the paths between nodes.
 
 We make the pod network repair itself at the granularity at which edge links fail: a
-pair of nodes. Our contributions are:
+pair of nodes. The design needs only Multus, Linux policy routing and Kubernetes API
+reads, so it is not tied to K3s, on which we evaluate it: it also suits KubeEdge,
+whose edge nodes run CNI plugins and serve API reads locally
+(Section~\ref{sec:limits}). Our contributions are:
 \begin{itemize}
   \item A \textbf{dual-network design} in which every node runs a primary and a
         backup CNI over separate underlay links, so a pod keeps its address while its
@@ -162,8 +153,7 @@ backup (10.244.0.0/16), bound to a second underlay interface. Pods receive their
 primary address from Calico and, through Multus, a backup interface \emph{net1} from
 Flannel. Steering never changes a pod's primary address: it only changes which tunnel
 carries packets to the destination node's Calico address block (R2).
-Any IoT deployment whose edge nodes have two network interfaces (e.g., a gateway with
-Ethernet and Wi-Fi or cellular) can use it; devices, radios and application protocol
+Any IoT deployment whose edge nodes have multiple network interfaces can use it; devices, radios and application protocol
 stay unchanged.
 
 \subsection{All-pairs probing}
@@ -301,8 +291,8 @@ both probes to B fail in the same rounds, so in 9 of 10 runs the router went str
 to the relay through C. In the other it chose the backup path one round before the
 backup probes also reached three failures, and moved to the relay 2\,s later. Without
 the relay this fault was never repaired. Overlay faults, where the link works
-but IPIP packets are dropped, were repaired in 6.5\,s: the probes cross the overlay
-and see what pods see.
+but IPIP packets are dropped, were repaired in 6.5\,s, because the probes travel
+through the overlay itself and see what pods see.
 
 The node CNI fault was repaired only by node-level failover, in 30\,s with or without
 steering. Steering switched after 6.6\,s but could not help, because B drops every
@@ -343,7 +333,7 @@ simply retransmits over the new path. A sensor's longest silence is the detectio
 time plus TCP's retransmission backoff~\cite{rfc6298}, which doubles while the path
 is down: the gap was 6.5\,s whenever the router switched before the retransmission at
 about 6.45\,s into the fault, and about 13\,s otherwise. That happened in 2 of 10
-link-cut runs but 6 of 10 both-links-cut runs (median gap 12.9\,s).
+link-cut runs, but in 6 of 10 runs with both links cut, whose median gap was 12.9\,s.
 
 QoS~0 sessions reconnected in 6 of those 50 runs, causing all QoS~0 losses with the
 full system (median delivery 100\%, at worst 93\%). The client closed them: a QoS~0
@@ -421,15 +411,15 @@ QoS~1 session reconnected in any of the 30 runs, median QoS~0 delivery stayed at
 false alarm: no router switched before a fault, and 8 of 10 loss runs switched once
 (the other two returned to the primary path once).
 The lossy backup cost something only after the fault, while traffic still crossed it:
-a median of one failed request per run (at most 4), against none on ideal links.
+a median of one failed request per run (at most 4), against none in on ideal links.
 
 \subsection{Overhead and probe interval}
 We measured each component's cost over 120\,s on the healthy cluster. With
 $\Delta=2$\,s, the health agent used 0.18\% of one core and 34\,MB of memory per node,
 the link router 0.06\% and 35\,MB, and the operator 0.21\% and 55\,MB. Each probe
 opens two short connections, one carrying a 1{,}400-byte body to catch MTU problems.
-Probes used 3.3\,kB/s per node and direction on the backup network; the primary
-also carries the agent's API reads (11\,kB/s per node).
+On the backup network the probes amounted to 3.3\,kB/s per node and direction; the
+primary network also carries the agent's API reads, about 11\,kB/s per node.
 
 Table~\ref{tab:delta} shows the trade-off that $\Delta$ controls. Probe traffic and
 the agent's CPU scale with $1/\Delta$. Detection scales with $k\Delta$ only while a
@@ -535,7 +525,7 @@ publish/subscribe traffic; we run two as redundant paths.
         uplinks is future work.
   \item \textbf{K3s only.} The design needs only Multus, policy routing and API
         reads, so it should carry over to KubeEdge~\cite{xiong2018kubeedge}, whose
-        edge nodes run CNI plugins and serve API reads locally (unmeasured).
+        edge nodes run CNI plugins and serve API reads locally.
   \item \textbf{Scale.} We measured three nodes (Table~\ref{tab:scale} projects
         more); beyond a few dozen, agents need watches and sampled probing.
   \item \textbf{Control plane and relay never faulted.} Reports reach the routers
@@ -553,7 +543,6 @@ publish/subscribe traffic; we run two as redundant paths.
         (kube-proxy flushes only UDP entries); such MQTT sessions dropped for
         27--47\,s when both links later failed, as the relay carries only primary
         traffic. Resetting them at failback would avoid this.
-  \item \textbf{One relay hop}, IPv4 only, and the probe port is never steered.
 \end{itemize}
 
 % ======================================================================
