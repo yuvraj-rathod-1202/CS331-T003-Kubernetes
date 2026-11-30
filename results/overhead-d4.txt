@@ -1,0 +1,6 @@
+=== overhead delta=4
+node           eth0_rx_Bps eth0_tx_Bps net1_rx_Bps net1_tx_Bps agent_cpu agent_MB router_cpu router_MB
+k3d-edge-k3s-server-0       7453       1916       1631       1632     0.10%     34.1     0.05%     34.9
+k3d-edge-k3s-agent-0       7479       1907       1641       1630     0.09%     33.9     0.06%     35.0
+k3d-edge-k3s-agent-1       7450       1925       1628       1638     0.10%     34.0     0.06%     35.2
+operator cpu 0.20%, rss 55.2 MB

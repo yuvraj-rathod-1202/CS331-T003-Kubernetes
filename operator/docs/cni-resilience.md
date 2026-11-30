@@ -8,7 +8,7 @@ network path and moves Service traffic to it when the first one is proven broken
 Code: `internal/controller/cniresilience/` (controller, `healthagent/`, `failover/`,
 `recovery/`, `linkrouter/`), `cmd/healthagent/`, `cmd/linkrouter/`. The testbed that
 sets up the cluster and measures the system is in [`testbed/`](../../testbed/README.md);
-the results are in the paper ([`paper/`](../../paper/)).
+the results are in the paper, and their summaries in [`results/`](../../results/README.md).
 
 ## Two networks per pod
 

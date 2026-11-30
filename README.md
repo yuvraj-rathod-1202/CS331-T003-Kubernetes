@@ -1,6 +1,6 @@
 # Link-Level Self-Healing for Container Networks at the IoT Edge
 
-Code, testbed and paper for a self-healing pod network for Kubernetes edge clusters.
+Code, testbed and result data for a self-healing pod network for Kubernetes edge clusters.
 
 Kubernetes notices a failure only when a node stops reporting to the control plane, so a
 broken path between two healthy nodes silently drops the traffic between them. This
@@ -28,7 +28,7 @@ operator/                   Go operator, health agent and link router (Kubebuild
   deploy/                   Calico pool, Flannel backup, Multus attachment, agent and router DaemonSets
   docs/cni-resilience.md    design
 testbed/                    edge testbed: cluster setup, fault injection, workload, campaign, analysis
-paper/                      paper source (LaTeX) and compiled PDF
+results/                    per-run summaries and aggregates of the paper's campaigns
 ```
 
 ## Reproduce the evaluation
@@ -43,7 +43,7 @@ testbed/bootstrap-k3s.sh             # K3s cluster with two networks, Calico, Mu
 testbed/campaign-all.sh results      # whole evaluation, fresh clients every run (about 13 h)
 testbed/ablations.sh results         # pinning and source-NAT experiments (about 1 h)
 python3 testbed/analysis/analyze.py runs results/main -o summary.csv
-python3 testbed/analysis/plot.py summary.csv paper/figs
+python3 testbed/analysis/plot.py summary.csv figs
 python3 testbed/analysis/paper_numbers.py results   # every number the paper quotes
 ```
 
@@ -55,5 +55,11 @@ go test ./...          # unit tests
 make build             # bin/manager
 ```
 
-The paper builds with `latexmk -pdf main.tex` in `paper/` once the figures are in
-`paper/figs/`.
+## Figures from the included data
+
+[`results/`](results/README.md) holds the per-run summaries of the paper's campaigns, so
+the figures can be redrawn without rerunning the testbed:
+
+```bash
+python3 testbed/analysis/plot.py results/main-summary.csv figs
+```

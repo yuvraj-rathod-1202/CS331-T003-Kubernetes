@@ -44,7 +44,7 @@ const (
 	recoveryTaintEffect = corev1.TaintEffectNoSchedule
 
 	// cniPodReadyTimeout is how long we wait for the CNI agent pod to become
-	// Ready after deletion. 60 seconds is generous for a course demo.
+	// Ready after deletion. 60 seconds is generous for a small testbed.
 	cniPodReadyTimeout = 60 * time.Second
 )
 
