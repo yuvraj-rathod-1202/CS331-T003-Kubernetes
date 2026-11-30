@@ -98,44 +98,48 @@ The implementation and testbed are open source.\footnote{Anonymised repository:
 \begin{figure}[t]
 \centering
 \input{figs/deployment.tex}
-\caption{A typical IoT edge deployment. A gateway pod on node~A forwards device
-telemetry over MQTT to a broker on node~B at another site. When the primary link fails
-or degrades (1), both nodes still reach the control plane on C, so Kubernetes keeps
-them Ready and keeps sending into the broken path. Our agents move the pair's pod
-traffic to the backup link, or through C, keeping pod addresses (2).}
+\caption{A typical IoT edge deployment. When the primary link fails or degrades (1),
+A and B stay Ready, so Kubernetes keeps sending into the broken path; our agents move
+the pair's traffic to the backup link or through C (2).}
 \label{fig:scenario}
 \end{figure}
 
-\subsection{Pod networking in Kubernetes}
-Each pod gets an IP address from the cluster's CNI. Overlay CNIs carry pod traffic
+\textbf{Use cases.} Fig.~\ref{fig:scenario} shows a common IoT edge pattern: devices
+report to a nearby gateway pod, which forwards telemetry over MQTT to a broker and
+analytics on another node; each node has a wired and a wireless link. In a
+\emph{factory}, a shop-floor gateway feeds vibration and temperature readings to
+predictive-maintenance analytics, over Ethernet with private cellular or Wi-Fi as
+backup. In a \emph{retail or restaurant chain}, each store's gateway reports fridge
+and freezer temperatures for food-safety records to the store server, over a fixed line
+with LTE backup. On \emph{farms and campuses}, buildings or fields are joined by
+point-to-point radio or Wi-Fi mesh. Everywhere, a broken link silently stops alarms and
+records while every node looks healthy.
+
+\textbf{Pod networking in Kubernetes.} Each pod gets an IP address from the cluster's CNI. Overlay CNIs carry pod traffic
 between nodes in a tunnel: Calico encapsulates it in IP-in-IP (IPIP) and Flannel in
 VXLAN. Services give a group of pods one virtual address; kube-proxy translates it to
 a pod address with destination NAT on the sending node. Multus~\cite{multus} lets a pod
 attach to a second CNI as an extra interface.
 
-\subsection{Faults at the edge}
-We consider three fault classes that leave both endpoints running:
+\textbf{Faults at the edge.} We consider three fault classes that leave both endpoints running:
 (i) \emph{link faults} on the underlay between two nodes, from a cut to partial loss
 and flapping (gray failures~\cite{huang2017gray});
 (ii) \emph{overlay faults}, where the CNI's tunnel between two nodes stops forwarding
 while the link works (for example a filtering rule or a broken tunnel endpoint);
 (iii) \emph{node CNI faults}, where one node's CNI data plane stops forwarding pod
-traffic altogether. Kubernetes detects none of them, because the kubelet's heartbeat to
-the API server does not cross the broken pod path.
+traffic altogether. Kubernetes detects none of them: the kubelet's heartbeat does not
+cross the broken path.
 
-\subsection{Why existing checks miss these faults}
-The kubelet runs readiness and liveness probes on the pod's own node~\cite{k8sprobes},
+\textbf{Why existing checks miss these faults.} The kubelet runs readiness and liveness probes on the pod's own node~\cite{k8sprobes},
 so a pod behind a broken path stays Ready, and clients across the fault keep sending to
 it. Envoy-based service meshes stop sending to endpoints whose requests
 fail~\cite{envoyoutlier}, but cannot repair the path: with one replica, or all replicas
 behind it, nothing is left to send to. Cilium's health checker probes the other nodes
 about once a minute or less often, but only reports the result~\cite{ciliumhealth}.
-None of these changes the
-path that pod traffic takes.
+None of these changes the path.
 
-\subsection{Requirements}
-Repair must (R1) act within seconds, (R2) not change pod or Service addresses, so that
-open connections such as MQTT sessions survive, (R3) not flap under partial loss,
+\textbf{Requirements.} Repair must (R1) act within seconds, (R2) not change pod or Service addresses, so that
+open MQTT sessions survive, (R3) not flap under partial loss,
 (R4) never act on missing or stale measurements, and (R5) run on unmodified Kubernetes
 and CNIs.
 
@@ -239,8 +243,8 @@ the clients and node B the services; node C is the control plane and a potential
   \item \textbf{IoT workload:} ten MQTT~\cite{mqtt5} sensors on A, five at QoS~1 and
         five at QoS~0, each publishing 10 messages/s through the Service to a
         Mosquitto broker on B. A subscriber on B timestamps every message. In a
-        deployment the devices sit outside the cluster; the sensors stand in for the
-        gateway pods that forward their traffic.
+        deployment the devices sit outside the cluster; the sensors stand in for
+        gateway pods.
   \item \textbf{Request workload:} an HTTP prober on A sends 10 requests/s to an
         nginx pod on B, both to its pod address and to its Service, each over a new
         connection with a 500\,ms timeout.
@@ -256,7 +260,7 @@ traffic, a 60\,s fault and 45\,s of recovery, and every cell is repeated 10 time
 report nearest-rank medians and maxima (``max'') over the 10 runs. The Service counts
 as recovered at the first of ten consecutive successful requests (1\,s). The clients
 reconnect before every run, so that every run starts on the primary path
-(Section~\ref{sec:limits} explains why).
+(see Section~\ref{sec:limits}).
 
 \begin{table}[t]
 \centering

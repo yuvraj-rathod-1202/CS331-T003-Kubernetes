@@ -19,12 +19,12 @@
                 rounded corners=1pt, inner sep=1pt, font=\tiny\bfseries}]
 
   % ---- edge cluster -------------------------------------------------------
-  \draw[dashed, rounded corners=4pt, gray] (-0.07,1.1) rectangle (8.47,5.2);
+  \draw[dashed, rounded corners=4pt, gray] (-0.07,1.1) rectangle (8.47,5.0);
   \node[anchor=north west, gray!50!black, font=\scriptsize\itshape]
-    at (-0.04,5.18) {edge K3s cluster};
+    at (-0.04,4.98) {edge K3s cluster};
 
   % node C: control plane, possible relay
-  \node[host, minimum width=2.7cm, minimum height=1.2cm] (C) at (4.2,4.45) {};
+  \node[host, minimum width=2.7cm, minimum height=1.2cm] (C) at (4.2,4.25) {};
   \node[anchor=north] at (C.north) {\textbf{Node C} (control plane)};
   \node[pod, minimum width=1.2cm] at ($(C.south)+(-0.65,0.27)$) {API server};
   \node[ours, minimum width=1.2cm] at ($(C.south)+(0.65,0.27)$) {operator};
@@ -64,7 +64,7 @@
   \node[good, anchor=west] at (3.05,1.98) {rerouted in $\approx$6\,s};
 
   % ---- IoT devices -------------------------------------------------------
-  \node[dev, anchor=west] (d1) at (0,0.3) {sensor};
+  \node[dev, anchor=west] (d1) at (0,0.45) {sensor};
   \node[dev, right=0.18cm of d1] (d2) {sensor};
   \node[dev, right=0.18cm of d2] (d3) {camera};
   \node[dev, right=0.18cm of d3] (d4) {actuator};
@@ -72,10 +72,10 @@
   \node[anchor=west, align=left] at ($(d4.east)+(0.2,0)$) {IoT devices\\(BLE, Zigbee, Wi-Fi)};
 
   % ---- legend ------------------------------------------------------------
-  \draw[prim] (0,-0.3) -- (0.5,-0.3);
-  \node[anchor=west] at (0.55,-0.3) {primary (wired)};
-  \draw[back] (2.45,-0.3) -- (2.95,-0.3);
-  \node[anchor=west] at (3.0,-0.3) {backup (cellular / Wi-Fi)};
-  \node[ours, minimum width=0.4cm, minimum height=0.22cm] (lg) at (6.0,-0.3) {};
+  \draw[prim] (0,-0.05) -- (0.5,-0.05);
+  \node[anchor=west] at (0.55,-0.05) {primary (wired)};
+  \draw[back] (2.45,-0.05) -- (2.95,-0.05);
+  \node[anchor=west] at (3.0,-0.05) {backup (cellular / Wi-Fi)};
+  \node[ours, minimum width=0.4cm, minimum height=0.22cm] (lg) at (6.0,-0.05) {};
   \node[anchor=west] at (lg.east) {our components};
 \end{tikzpicture}
