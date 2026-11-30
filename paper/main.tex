@@ -1,8 +1,8 @@
 % 6DCIoT 2027 (IEEE PerCom 2027 workshops) submission draft.
 % Limit: 6 pages + 1 optional page, IEEE Computer Society format, double-blind.
 % Build: latexmk -pdf main.tex   (figures come from testbed/analysis/plot.py into figs/)
-% Anonymised code: branch anon/6dciot, mirrored at anonymous.4open.science.
-\documentclass[conference,compsoc]{IEEEtran}
+%\documentclass[conference,compsoc]{IEEEtran}
+\documentclass[conference]{IEEEtran}
 % Double-blind: keep build dates (with their time zone) and TeX info out of the PDF.
 \ifdefined\pdfinfoomitdate \pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1 \fi
 
@@ -24,7 +24,7 @@
 
 \begin{document}
 
-\title{Link-Level Self-Healing for Container Networks at the IoT Edge}
+\title{Link-Level Self-Healing for Container Networks \\at the IoT Edge}
 
 % Double-blind: no names, affiliations, acknowledgements or identifying links.
 %\author{\IEEEauthorblockN{TBD}}
@@ -56,6 +56,17 @@ KubeEdge~\cite{koziolek2023lightweight,xiong2018kubeedge}.
 In the edge--cloud continuum envisaged for 6G IoT, such clusters span sites joined by wired backhaul, Wi-Fi or cellular links that lose packets, flap, or fail while the nodes stay healthy~\cite{fogli2021k8s}: a gray failure~\cite{huang2017gray}. 
 For an IoT service the consequence is concrete: telemetry stops arriving, and messages published at QoS~0 are lost for good.
 
+\begin{figure}[t]
+\centering
+\input{figs/deployment.tex}
+\caption{A typical IoT edge deployment. A gateway pod on node~A forwards device
+telemetry over MQTT to a broker on node~B at another site. When the primary link fails
+or degrades (1), both nodes still reach the control plane on C, so Kubernetes keeps
+them Ready and keeps sending into the broken path. Our agents move the pair's pod
+traffic to the backup link, or through C, keeping pod addresses (2).}
+\label{fig:scenario}
+\end{figure}
+
 Kubernetes does not see these faults. A node's \emph{Ready} condition becomes
 \emph{Unknown} only after its kubelet has stopped reporting for a grace period (50\,s
 by default since v1.32)~\cite{k8snodestatus}, and its pods are evicted after a further
@@ -68,8 +79,7 @@ own agents, not the paths between nodes.
 We make the pod network repair itself at the granularity at which edge links fail: a
 pair of nodes. The design needs only Multus, Linux policy routing and Kubernetes API
 reads, so it is not tied to K3s, on which we evaluate it: it also suits KubeEdge,
-whose edge nodes run CNI plugins and serve API reads locally
-(Section~\ref{sec:limits}). Our contributions are:
+whose edge nodes run CNI plugins and serve API reads locally. Our contributions are:
 \begin{itemize}
   \item A \textbf{dual-network design} in which every node runs a primary and a
         backup CNI over separate underlay links, so a pod keeps its address while its
@@ -88,21 +98,13 @@ whose edge nodes run CNI plugins and serve API reads locally
         node pair broken until both nodes agree, in 3 of 10 runs even after the fault
         had cleared (strict filtering) (Section~\ref{sec:safe}).
 \end{itemize}
-The implementation and testbed are open source.\footnote{Anonymised repository:\newline
-\url{https://anonymous.4open.science/r/Link-Level-Self-Healing/}}
+The implementation and testbed are open source.\footnote{\url{https://anonymous.4open.science/r/Link-Level-Self-Healing/}}
 
 % ======================================================================
 \section{Background and Problem}
 \label{sec:background}
 
-\begin{figure}[t]
-\centering
-\input{figs/deployment.tex}
-\caption{A typical IoT edge deployment. When the primary link fails or degrades (1),
-A and B stay Ready, so Kubernetes keeps sending into the broken path; our agents move
-the pair's traffic to the backup link or through C (2).}
-\label{fig:scenario}
-\end{figure}
+
 
 \textbf{Use cases.} Fig.~\ref{fig:scenario} shows a common IoT edge pattern: devices
 report to a nearby gateway pod, which forwards telemetry over MQTT to a broker and
@@ -127,8 +129,8 @@ and flapping (gray failures~\cite{huang2017gray});
 (ii) \emph{overlay faults}, where the CNI's tunnel between two nodes stops forwarding
 while the link works (for example a filtering rule or a broken tunnel endpoint);
 (iii) \emph{node CNI faults}, where one node's CNI data plane stops forwarding pod
-traffic altogether. Kubernetes detects none of them: the kubelet's heartbeat does not
-cross the broken path.
+traffic altogether. Kubernetes detects none of them because the kubelet's heartbeat to
+the API server does not cross the broken pod path.
 
 \textbf{Why existing checks miss these faults.} The kubelet runs readiness and liveness probes on the pod's own node~\cite{k8sprobes},
 so a pod behind a broken path stays Ready, and clients across the fault keep sending to
@@ -139,7 +141,7 @@ about once a minute or less often, but only reports the result~\cite{ciliumhealt
 None of these changes the path.
 
 \textbf{Requirements.} Repair must (R1) act within seconds, (R2) not change pod or Service addresses, so that
-open MQTT sessions survive, (R3) not flap under partial loss,
+open connections such as MQTT sessions survive, (R3) not flap under partial loss,
 (R4) never act on missing or stale measurements, and (R5) run on unmodified Kubernetes
 and CNIs.
 
@@ -243,7 +245,7 @@ the clients and node B the services; node C is the control plane and a potential
   \item \textbf{IoT workload:} ten MQTT~\cite{mqtt5} sensors on A, five at QoS~1 and
         five at QoS~0, each publishing 10 messages/s through the Service to a
         Mosquitto broker on B. A subscriber on B timestamps every message. In a
-        deployment the devices sit outside the cluster; the sensors stand in for
+        deployment the devices sit outside the cluster; the sensors stand in for the
         gateway pods.
   \item \textbf{Request workload:} an HTTP prober on A sends 10 requests/s to an
         nginx pod on B, both to its pod address and to its Service, each over a new
@@ -260,7 +262,7 @@ traffic, a 60\,s fault and 45\,s of recovery, and every cell is repeated 10 time
 report nearest-rank medians and maxima (``max'') over the 10 runs. The Service counts
 as recovered at the first of ten consecutive successful requests (1\,s). The clients
 reconnect before every run, so that every run starts on the primary path
-(see Section~\ref{sec:limits}).
+(Section~\ref{sec:limits} explains why).
 
 \begin{table}[t]
 \centering
@@ -414,7 +416,7 @@ QoS~1 session reconnected in any of the 30 runs, median QoS~0 delivery stayed at
 false alarm: no router switched before a fault, and 8 of 10 loss runs switched once
 (the other two returned to the primary path once).
 The lossy backup cost something only after the fault, while traffic still crossed it:
-a median of one failed request per run (at most 4), against none in on ideal links.
+a median of one failed request per run (at most 4), against none on ideal links.
 
 \subsection{Overhead and probe interval}
 We measured each component's cost over 120\,s on the healthy cluster. With
@@ -526,9 +528,6 @@ publish/subscribe traffic; we run two as redundant paths.
   \item \textbf{Emulated testbed.} All nodes share one host, and link conditions are
         emulated (Section~\ref{sec:profile}); edge hardware with Wi-Fi and cellular
         uplinks is future work.
-  \item \textbf{K3s only.} The design needs only Multus, policy routing and API
-        reads, so it should carry over to KubeEdge~\cite{xiong2018kubeedge}, whose
-        edge nodes run CNI plugins and serve API reads locally.
   \item \textbf{Scale.} We measured three nodes (Table~\ref{tab:scale} projects
         more); beyond a few dozen, agents need watches and sampled probing.
   \item \textbf{Control plane and relay never faulted.} Reports reach the routers
