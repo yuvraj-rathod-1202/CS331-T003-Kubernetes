@@ -27,8 +27,7 @@
 \title{Link-Level Self-Healing for Container Networks\\at the IoT Edge}
 
 % Double-blind: no names, affiliations, acknowledgements or identifying links.
-\author{\IEEEauthorblockN{Anonymous Authors}
-\IEEEauthorblockA{Under double-blind review}}
+\author{\IEEEauthorblockN{TBD}}
 
 \maketitle
 
@@ -74,7 +73,7 @@ Kubernetes does not see these faults. A node's \emph{Ready} condition becomes
 \emph{Unknown} only after its kubelet has stopped reporting for a grace period (50\,s
 by default since v1.32)~\cite{k8snodestatus}, and its pods are evicted after a further
 300\,s toleration~\cite{k8staints}. A broken data path between two worker nodes that
-both still reach the control plane is never detected: the Service keeps sending
+both still reach the control plane is never detected (Fig.~\ref{fig:scenario}): the Service keeps sending
 traffic into the broken path for as long as the fault lasts. Container network
 interfaces (CNIs) such as Calico~\cite{calico} and Flannel~\cite{flannel} check their
 own agents, not the paths between nodes.
@@ -105,6 +104,19 @@ The implementation and testbed are open source.\footnote{Anonymised repository:
 % ======================================================================
 \section{Background and Problem}
 \label{sec:background}
+
+\begin{figure}[t]
+\centering
+\input{figs/deployment.tex}
+\caption{A typical IoT edge deployment. Devices reach a gateway pod on node~A over
+short-range radio; the gateway forwards their telemetry over MQTT to a broker and
+analytics on node~B at another site. When the primary link between the sites fails or
+degrades (1), both nodes still reach the control plane on C, so Kubernetes keeps them
+and their pods Ready and the Service keeps sending into the broken path. Our agents
+detect the broken pair and move its pod traffic to the backup link, or through C,
+without changing pod addresses (2).}
+\label{fig:scenario}
+\end{figure}
 
 \subsection{Pod networking in Kubernetes}
 Each pod gets an IP address from the cluster's CNI. Overlay CNIs carry pod traffic
@@ -143,34 +155,8 @@ and CNIs.
 \section{Design}
 \label{sec:design}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  node/.style={draw, rounded corners=2pt, minimum width=1.55cm, minimum height=0.8cm,
-               align=center, font=\footnotesize},
-  prim/.style={line width=1pt},
-  back/.style={line width=1pt, dashed},
-  flow/.style={-{Stealth[length=2mm]}, line width=0.8pt, gray!70!black}]
-  \node[node] (A) at (0,0) {Node A\\\scriptsize sensors};
-  \node[node] (B) at (5.2,0) {Node B\\\scriptsize broker};
-  \node[node] (C) at (2.6,1.9) {Node C\\\scriptsize relay};
-  \draw[prim] (A) -- node[above, font=\scriptsize] {primary network (Calico IPIP)} (B);
-  \draw[back] (A.south) to[bend right=14]
-     node[midway, below, font=\scriptsize] {backup network (Flannel VXLAN)} (B.south);
-  \draw[prim] (A) -- (C); \draw[prim] (C) -- (B);
-  \draw[back] (A.north) to[bend left=18] (C.west);
-  \draw[back] (C.east) to[bend left=18] (B.north);
-  \node[font=\scriptsize, align=left, anchor=north west] at (-0.8,-1.35)
-    {Per peer: primary $\rightarrow$ backup $\rightarrow$ relay via C $\rightarrow$ none (alarm)};
-\end{tikzpicture}
-\caption{Two pod networks over separate underlay links. When A's primary path to B
-fails, A routes B's pod addresses over the backup network, or through C over the
-primary network when both direct paths fail.}
-\label{fig:arch}
-\end{figure}
-
-Figure~\ref{fig:arch} shows the idea. The system has three parts: a health agent and a
-link router on every node, and an operator in the control plane.
+The system has three parts (Fig.~\ref{fig:scenario}): a health agent and a link router
+on every node, and an operator in the control plane.
 
 \subsection{Two networks, one address}
 Each node runs Calico as the primary CNI (pod range 172.16.0.0/16) and Flannel as the
@@ -256,7 +242,7 @@ lives in Kubernetes objects, so any component can restart at any time without lo
 \subsection{Testbed and workload}
 We emulate an edge site with three K3s v1.35 nodes, one Docker container each (k3d,
 K3s's bundled Flannel disabled), on one Linux host (4-core Xeon E-2314, 32\,GB, kernel
-6.18), shared with other users' workloads. Each node has two interfaces on separate bridged networks: the primary link
+6.18). Each node has two interfaces on separate bridged networks: the primary link
 carries Calico v3.31 (IPIP), the backup link carries Flannel v0.26 (VXLAN). Node A runs
 the clients and node B the services; node C is the control plane and a potential relay.
 \begin{itemize}
