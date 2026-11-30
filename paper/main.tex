@@ -54,7 +54,7 @@ IoT deployments increasingly run their gateways, brokers and analytics as contai
 on small Kubernetes clusters at the edge, with K3s or
 KubeEdge~\cite{koziolek2023lightweight,xiong2018kubeedge}. 
 In the edge--cloud continuum envisaged for 6G IoT, such clusters span sites joined by wired backhaul, Wi-Fi or cellular links that lose packets, flap, or fail while the nodes stay healthy~\cite{fogli2021k8s}: a gray failure~\cite{huang2017gray}. 
-For an IoT service the consequence is concrete: telemetry stops arriving, and messages published at QoS~0 are lost for good.
+For an IoT service the consequence is concrete: telemetry stops arriving, and once the session drops, messages published at QoS~0 are lost for good.
 
 \begin{figure}[t]
 \centering
@@ -224,7 +224,7 @@ mechanisms run together; Section~\ref{sec:eval} measures each.
 % ======================================================================
 \section{Implementation}
 \label{sec:impl}
-The system is about 2,700 lines of Go (and 2,200 lines of tests) in three
+The system is written in Go in three
 components that talk only through Kubernetes objects: each agent and router writes a
 JSON report to an annotation on its own Node. All state lives in the cluster, so any
 component can restart at any time without losing routes.
