@@ -108,13 +108,11 @@ The implementation and testbed are open source.\footnote{Anonymised repository:
 \begin{figure}[t]
 \centering
 \input{figs/deployment.tex}
-\caption{A typical IoT edge deployment. Devices reach a gateway pod on node~A over
-short-range radio; the gateway forwards their telemetry over MQTT to a broker and
-analytics on node~B at another site. When the primary link between the sites fails or
-degrades (1), both nodes still reach the control plane on C, so Kubernetes keeps them
-and their pods Ready and the Service keeps sending into the broken path. Our agents
-detect the broken pair and move its pod traffic to the backup link, or through C,
-without changing pod addresses (2).}
+\caption{A typical IoT edge deployment. A gateway pod on node~A forwards device
+telemetry over MQTT to a broker on node~B at another site. When the primary link fails
+or degrades (1), both nodes still reach the control plane on C, so Kubernetes keeps
+them Ready and keeps sending into the broken path. Our agents move the pair's pod
+traffic to the backup link, or through C, keeping pod addresses (2).}
 \label{fig:scenario}
 \end{figure}
 
@@ -164,6 +162,9 @@ backup (10.244.0.0/16), bound to a second underlay interface. Pods receive their
 primary address from Calico and, through Multus, a backup interface \emph{net1} from
 Flannel. Steering never changes a pod's primary address: it only changes which tunnel
 carries packets to the destination node's Calico address block (R2).
+Any IoT deployment whose edge nodes have two network interfaces (e.g., a gateway with
+Ethernet and Wi-Fi or cellular) can use it; devices, radios and application protocol
+stay unchanged.
 
 \subsection{All-pairs probing}
 The health agent on each node probes the agent on every peer, once on its primary and
@@ -300,8 +301,8 @@ both probes to B fail in the same rounds, so in 9 of 10 runs the router went str
 to the relay through C. In the other it chose the backup path one round before the
 backup probes also reached three failures, and moved to the relay 2\,s later. Without
 the relay this fault was never repaired. Overlay faults, where the link works
-but IPIP packets are dropped, were repaired in 6.5\,s, because the probes travel
-through the overlay itself and see what pods see.
+but IPIP packets are dropped, were repaired in 6.5\,s: the probes cross the overlay
+and see what pods see.
 
 The node CNI fault was repaired only by node-level failover, in 30\,s with or without
 steering. Steering switched after 6.6\,s but could not help, because B drops every
@@ -342,14 +343,14 @@ simply retransmits over the new path. A sensor's longest silence is the detectio
 time plus TCP's retransmission backoff~\cite{rfc6298}, which doubles while the path
 is down: the gap was 6.5\,s whenever the router switched before the retransmission at
 about 6.45\,s into the fault, and about 13\,s otherwise. That happened in 2 of 10
-link-cut runs, but in 6 of 10 runs with both links cut, whose median gap was 12.9\,s.
+link-cut runs but 6 of 10 both-links-cut runs (median gap 12.9\,s).
 
 QoS~0 sessions reconnected in 6 of those 50 runs, causing all QoS~0 losses with the
 full system (median delivery 100\%, at worst 93\%). The client closed them: a QoS~0
 publisher hears nothing from the broker, so it pings every 15\,s, and a ping sent into
 the outage was answered after the client's 10\,s ping timeout (QoS~1 publishers
-receive acknowledgements and do not ping). A ping timeout longer than the repair time
-($k\Delta$ plus one backoff interval) avoids this.
+receive acknowledgements and do not ping). A ping timeout above the repair time
+($k\Delta$ plus one backoff) avoids this.
 
 With stock Kubernetes or node failover alone, every sensor lost its session during
 cuts (and in 9 of 10 CNI-fault runs) when the 15\,s keepalive expired; QoS~1 resent every stored message
@@ -420,16 +421,15 @@ QoS~1 session reconnected in any of the 30 runs, median QoS~0 delivery stayed at
 false alarm: no router switched before a fault, and 8 of 10 loss runs switched once
 (the other two returned to the primary path once).
 The lossy backup cost something only after the fault, while traffic still crossed it:
-a median of one failed request per run (at most 4), against none in all 30 runs on
-ideal links.
+a median of one failed request per run (at most 4), against none on ideal links.
 
 \subsection{Overhead and probe interval}
 We measured each component's cost over 120\,s on the healthy cluster. With
 $\Delta=2$\,s, the health agent used 0.18\% of one core and 34\,MB of memory per node,
 the link router 0.06\% and 35\,MB, and the operator 0.21\% and 55\,MB. Each probe
 opens two short connections, one carrying a 1{,}400-byte body to catch MTU problems.
-On the backup network the probes amounted to 3.3\,kB/s per node and direction; the
-primary network also carries the agent's API reads, about 11\,kB/s per node.
+Probes used 3.3\,kB/s per node and direction on the backup network; the primary
+also carries the agent's API reads (11\,kB/s per node).
 
 Table~\ref{tab:delta} shows the trade-off that $\Delta$ controls. Probe traffic and
 the agent's CPU scale with $1/\Delta$. Detection scales with $k\Delta$ only while a
@@ -503,7 +503,7 @@ peer, so nothing routes around the broken link. Interface bonding fails over a n
 whole uplink for all destinations at once, based on link state or on whether a few
 underlay addresses answer ARP; it does not see faults inside the overlay.
 MPTCP~\cite{rfc8684mptcp} survives path failures only when both endpoints support it
-and have several addresses; our approach works for any application and transport.
+and have several addresses; ours works for any application and transport.
 
 \textbf{Kubernetes and edge resilience.} Section~\ref{sec:background} explains why
 heartbeats, probes, service meshes and CNI health checks do not repair broken paths.
@@ -520,7 +520,7 @@ al.~\cite{chen2026k8sresilience} measure how stock Kubernetes degrades under inj
 cloud--edge faults; we repair the network faults. Jeffery et
 al.~\cite{jeffery2021rearchitecting} make the control plane tolerate edge networks; we
 address the data plane. Kang et al.~\cite{kang2021cni} compare CNIs for edge
-publish/subscribe traffic; we run two at once as redundant paths.
+publish/subscribe traffic; we run two as redundant paths.
 
 % ======================================================================
 \section{Limitations and Future Work}
