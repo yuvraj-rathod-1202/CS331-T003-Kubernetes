@@ -176,8 +176,8 @@ last report instead of from ``healthy''.
 \subsection{Per-link path choice}
 The link router on node $A$ reads all reports and chooses, for each peer $B$:
 \emph{primary} if $A$'s primary probe to $B$ succeeds; else \emph{backup} if the backup
-probe succeeds; else \emph{relay} through a node $C$ whose primary paths $A\to C$ and
-$C\to B$ both work; else \emph{none}. A relay, once chosen, is kept while it works,
+probe succeeds; else \emph{relay} through a node $C$ that $A$ reaches on the primary
+network and that reaches $B$ on either network; else \emph{none}. A relay, once chosen, is kept while it works,
 to avoid oscillating between candidates. The router installs the choice as Linux policy
 routing: routes for each of $B$'s Calico address blocks in a dedicated table, pointing
 at $B$'s Flannel address on the VXLAN device (backup) or at $C$ on the IPIP device
