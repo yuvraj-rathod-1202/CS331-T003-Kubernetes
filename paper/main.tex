@@ -34,9 +34,8 @@
 \begin{abstract}
 Edge clusters that host IoT services run Kubernetes over links that degrade, flap and
 fail independently of the nodes they connect. 
-Kubernetes notices a failure only when a node stops reporting to the control plane, so a broken path between two healthy nodes silently blackholes the traffic between them. We present a self-healing pod network that detects and repairs such faults per node pair.
+Kubernetes notices a failure only when a node stops reporting to the control plane, so a broken path between two healthy nodes silently blackholes the traffic between them. We present a self-healing pod network that detects and repairs such faults per node pair and suits both K3s and KubeEdge.
 Every node runs two container networks over separate underlay links, probes every peer on both, and steers traffic for a broken pair onto the backup network or through a relay node, without changing any pod or Service address. 
-Node-level failover covers the faults that steering cannot. 
 On a three-node K3s testbed with an MQTT sensor workload and emulated link cuts, loss,
 flapping and CNI faults, stock Kubernetes did not restore service within the 60\,s
 fault after any link cut or overlay fault. 
