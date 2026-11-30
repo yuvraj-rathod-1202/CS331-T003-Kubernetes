@@ -36,10 +36,11 @@ Edge clusters that host IoT services run Kubernetes over links that degrade, fla
 fail independently of the nodes they connect. 
 Kubernetes notices a failure only when a node stops reporting to the control plane, so a broken path between two healthy nodes silently blackholes the traffic between them. We present a self-healing pod network that detects and repairs such faults per node pair and suits both K3s and KubeEdge.
 Every node runs two container networks over separate underlay links, probes every peer on both, and steers traffic for a broken pair onto the backup network or through a relay node, without changing any pod or Service address. 
-On a three-node K3s testbed with an MQTT sensor workload and emulated link cuts, loss,
-flapping and CNI faults, stock Kubernetes did not restore service within the 60\,s
+On a three-node K3s testbed where sensors publish over MQTT, the lightweight
+publish/subscribe protocol common in IoT, under emulated link cuts, loss, flapping and
+CNI faults, stock Kubernetes did not restore service within the 60\,s
 fault after any link cut or overlay fault. 
-Our system restored service after these faults in a median of 6.3--6.7\,s, including when both direct links failed, and in 10.0\,s under 30\% loss. It kept every QoS~1 MQTT session open through all link and overlay faults and raised availability under 30\% loss from 39\% to 89\%; a fault in a node's own CNI is left to node-level failover, which took 30\,s. We also show that two settings, kube-proxy source NAT when its cluster range differs from the primary CNI's pod range and strict reverse-path filtering, break connections at path switches, and how to avoid them.
+Our system restored service after these faults in a median of 6.3--6.7\,s, including when both direct links failed, and in 10.0\,s under 30\% loss. It kept every MQTT session with acknowledged delivery (QoS~1) open through all link and overlay faults and raised availability under 30\% loss from 39\% to 89\%; a fault in a node's own CNI is left to node-level failover, which took 30\,s. We also show that two settings, kube-proxy source NAT when its cluster range differs from the primary CNI's pod range and strict reverse-path filtering, break connections at path switches, and how to avoid them.
 \end{abstract}
 
 \begin{IEEEkeywords}
